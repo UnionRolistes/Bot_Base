@@ -7,5 +7,9 @@ services:
     stdin_open: true # docker run -i
     tty: true        # docker run -t
     hostname: ${ENV_CONTAINER_NAME}
+    environment:
+      - TOKEN=${TOKEN}
+      - PREZ_WEBHOOK=${PREZ_WEBHOOK}
+      - PREZ_BASE_URL=${PREZ_BASE_URL:-http://presentation.unionrolistes.fr}
     volumes:
         - ../Bot:/UR-BOT-PROJECT

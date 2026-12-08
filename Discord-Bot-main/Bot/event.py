@@ -1,7 +1,13 @@
 
+import os
+from urllib.parse import quote
+
 import discord
 
 BOT_PREFIX = "$"
+PREZ_BASE_URL = os.getenv('PREZ_BASE_URL', 'http://presentation.unionrolistes.fr/').rstrip('/')
+PREZ_WEBHOOK = os.getenv('PREZ_WEBHOOK', '').strip()
+
 
 help_data = {
     "About":
@@ -92,8 +98,16 @@ async def on_message(event, *args):
 
 
 async def on_prez(event):
+    if not PREZ_WEBHOOK:
+        await event.author.send(
+            "Webhook de présentation non configuré. "
+            "Définissez la variable d'environnement PREZ_WEBHOOK (demandée à l'installation)."
+        )
+        return
+
+    prez_url = f"{PREZ_BASE_URL}/?webhook={quote(PREZ_WEBHOOK, safe='')}"
     embed = discord.Embed(
-        url="http://presentation.unionrolistes.fr/?webhook=https://discord.com/api/webhooks/875068900612665396/DJusy0eGs9Xyx2os-dodBVfWia2fbhfBzfmnDM9g-30ozoFYAuZBHVXaD9TKaC1wwBwg",
+        url=prez_url,
         description="⬆️ Here is the link to create your presentation.", title="Union Roliste - Presentation",
         color=0x0CC1EE)
     embed.set_author(name=event.author.display_name, icon_url=event.author.avatar_url)
