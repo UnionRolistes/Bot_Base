@@ -8,7 +8,7 @@ import logging
 import inspect
 from importlib import resources, import_module
 from discord.ext import commands
-from Bot_Base.src.urpy import localization
+from Bot_Base.src.urpy.localization import Localization
 from Bot_Base.src.urpy.help import MyHelpCommand
 from Bot_Base.src.urpy.my_commands import MyBot
 from Bot_Base.src.urpy.utils import error_log, code_block, log
@@ -19,6 +19,20 @@ import settings
 import strings
 
 debug = platform.system() == 'Windows'
+
+
+def _build_localization() -> Localization:
+    """Charge les catalogues gettext utilisés par $lang / $help."""
+    if platform.system() == 'Windows':
+        localedir = os.path.join(os.path.dirname(__file__), '..', 'locale')
+    else:
+        localedir = '/usr/local/bin/URbot/locale'
+
+    localization = Localization(localedir=localedir, default_language='fr')
+    localization.add_translation('bot_base', ['fr'])
+    localization.add_translation('bot_base', ['en'])
+    localization.add_translation('bot_base', ['special-rp', 'fr'])
+    return localization
 
 
 # UR_Bot © 2020 by "Association Union des Rôlistes & co" is licensed under Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA)
@@ -39,7 +53,7 @@ class URBot(MyBot):
         """
         Creates an instance of URBot. Use the run method to start it.
         """
-        self.localization = localization.Localization()
+        self.localization = _build_localization()
         super(URBot, self).__init__(settings.COMMAND_PREFIX, help_command=MyHelpCommand(self.localization))
         self.cog_general = General(self)
 

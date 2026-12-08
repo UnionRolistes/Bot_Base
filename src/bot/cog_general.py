@@ -1,6 +1,4 @@
-import gettext
 from discord.ext import commands
-from Bot_Base.src.urpy.localization import Localization
 from Bot_Base.src.urpy.my_commands import MyBot
 from Bot_Base.src.urpy.utils import colored_message, SUCCESS_COLOR, ERROR_COLOR
 import strings
@@ -9,10 +7,19 @@ import strings
 # International (CC BY-NC-SA). To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
 # Ask a derogation at Contact.unionrolistes@gmail.com
 
-# Configuration de gettext pour la traduction
-gettext.bindtextdomain('bot_base', 'locales')
-gettext.textdomain('bot_base')
-_ = gettext.gettext
+# Alias acceptés pour $lang (noms courants -> code gettext)
+LANGUAGE_ALIASES = {
+    'fr': 'fr',
+    'french': 'fr',
+    'francais': 'fr',
+    'français': 'fr',
+    'en': 'en',
+    'english': 'en',
+    'anglais': 'en',
+    'special-rp': 'special-rp',
+    'special_rp': 'special-rp',
+    'rp': 'special-rp',
+}
 
 
 class General(commands.Cog):
@@ -22,7 +29,8 @@ class General(commands.Cog):
     def __init__(self, ur_bot: MyBot):
         """Initialise une instance spécifiée plus haut."""
         self.bot = ur_bot
-        self.localization = Localization()
+        # Réutilise l'instance partagée du bot (langue utilisateur + catalogues chargés)
+        self.localization = ur_bot.localization
         self.callbacks = {
             'edit': [],
             'done': [],
@@ -50,11 +58,19 @@ class General(commands.Cog):
         await self.call_callbacks('cancel', ctx)
 
     @commands.command(brief=strings.LANG_BRIEF, help=strings.LANG_HELP)
-    async def lang(self, ctx: commands.Context, language):
-        """Switches to specified language"""
-        if self.localization.set_user_language(ctx.author.id):
+    async def lang(self, ctx: commands.Context, language: str = None):
+        """Switches to specified language."""
+        _ = self.localization.gettext
+
+        if language is None or language.lower() in ('help', '?'):
+            await ctx.send_help(ctx.command)
+            return
+
+        lang_code = LANGUAGE_ALIASES.get(language.lower(), language.lower())
+        # L'utilisateur courant est déjà positionné dans URBot.invoke()
+        if self.localization.set_user_language(lang_code):
             await ctx.send(colored_message(
-                _("Your language has successfully been set to {language}!").format(language=language),
+                _("Your language has successfully been set to {language}!").format(language=lang_code),
                 SUCCESS_COLOR))
         else:
             await ctx.send(colored_message(_("Sorry, I don't know this language!"), ERROR_COLOR))

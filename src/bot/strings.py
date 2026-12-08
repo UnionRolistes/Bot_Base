@@ -11,10 +11,14 @@ LANG_HELP = lcl(
     """\
 Switches to specified language
 
+Usage :
+    $lang <language>
+    $lang help
+
 Available languages :
-    - en
-    - fr
-    - special-rp\
+    - en (english, anglais)
+    - fr (french, francais)
+    - special-rp (rp)\
 """)
 DONE_BRIEF = lcl('Confirms the current action')
 DONE_HELP = LANG_BRIEF
